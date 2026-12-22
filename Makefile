@@ -88,6 +88,11 @@ cover: ## Tests with a coverage report at coverage.html
 fuzz-money: ## Fuzz the fixed-point money parser
 	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzStringRoundTrip -fuzztime=$(FUZZTIME)
 	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzParseNeverPanics -fuzztime=$(FUZZTIME)
+	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzAddMatchesBig -fuzztime=$(FUZZTIME)
+	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzSubMatchesBig -fuzztime=$(FUZZTIME)
+	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzNegMatchesBig -fuzztime=$(FUZZTIME)
+	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzSumMatchesBig -fuzztime=$(FUZZTIME)
+	$(GO) test ./internal/money/ -run=xxx -fuzz=FuzzStringAndDisplay -fuzztime=$(FUZZTIME)
 
 .PHONY: fuzz-intent
 fuzz-intent: ## Fuzz the intent amount normaliser, tokenizer, and verifier
