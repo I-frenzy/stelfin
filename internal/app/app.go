@@ -46,6 +46,10 @@ import (
 // Run loads configuration from the environment and serves until the process is
 // signalled or the HTTP server fails.
 func Run(log *slog.Logger) error {
+	// Before Load, so a misspelt required variable is named alongside the
+	// "missing" error it causes.
+	warnUnknownVariables(log, os.Environ())
+
 	cfg, err := config.Load()
 	if err != nil {
 		return err

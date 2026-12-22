@@ -37,7 +37,7 @@ it under `$HOME`.
 Only create a local `.env` when you want to wire up optional integrations — for
 example, a Telegram bot token and webhook secret (`STELFIN_TELEGRAM_BOT_TOKEN`,
 `STELFIN_TELEGRAM_WEBHOOK_SECRET`), Discord credentials, or a decoder API key
-(`STELFIN_ANTHROPIC_API_KEY`). See [docs/running-locally.md](docs/running-locally.md)
+(`ANTHROPIC_API_KEY`). See [docs/running-locally.md](docs/running-locally.md)
 for details.
 
 Copying `.env.example` (`cp .env.example .env`) is for configuring a deployment

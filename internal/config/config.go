@@ -209,17 +209,21 @@ const MainnetAcknowledgement = "this deployment moves real funds"
 // signing material belongs in an HSM or KMS and should never be materialised in
 // the process — the server takes a signing *function*, so swapping this for a
 // remote signer is a wiring change, not a redesign.
-func Load() (*Config, error) {
+func Load() (*Config, error) { return load(os.Getenv) }
+
+// load is Load with the environment lookup passed in, so a test can record
+// every name it reads and hold KnownVariables to exactly that set.
+func load(getenv func(string) string) (*Config, error) {
 	var missing []string
 	req := func(key string) string {
-		v := strings.TrimSpace(os.Getenv(key))
+		v := strings.TrimSpace(getenv(key))
 		if v == "" {
 			missing = append(missing, key)
 		}
 		return v
 	}
 	opt := func(key, fallback string) string {
-		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		if v := strings.TrimSpace(getenv(key)); v != "" {
 			return v
 		}
 		return fallback
@@ -228,7 +232,7 @@ func Load() (*Config, error) {
 	// reason to fall back: silently starting from zero would skip history the
 	// operator meant to include.
 	optLedger := func(key string) uint32 {
-		v := strings.TrimSpace(os.Getenv(key))
+		v := strings.TrimSpace(getenv(key))
 		if v == "" {
 			return 0
 		}
@@ -248,37 +252,37 @@ func Load() (*Config, error) {
 		// No default. A default would point a mainnet deployment at whatever
 		// endpoint happened to be written here, and an RPC decides what a
 		// contract call is simulated against.
-		SorobanRPCURL:      strings.TrimSpace(os.Getenv("STELFIN_SOROBAN_RPC_URL")),
+		SorobanRPCURL:      strings.TrimSpace(getenv("STELFIN_SOROBAN_RPC_URL")),
 		SorobanStartLedger: optLedger("STELFIN_SOROBAN_START_LEDGER"),
 		TreasurySeed:       req("STELFIN_TREASURY_SEED"),
-		WebAuthSeed:        strings.TrimSpace(os.Getenv("STELFIN_WEBAUTH_SEED")),
-		RelaySeed:          strings.TrimSpace(os.Getenv("STELFIN_RELAY_SEED")),
+		WebAuthSeed:        strings.TrimSpace(getenv("STELFIN_WEBAUTH_SEED")),
+		RelaySeed:          strings.TrimSpace(getenv("STELFIN_RELAY_SEED")),
 		AssetCode:          opt("STELFIN_ASSET_CODE", "USDC"),
 		AssetIssuer:        req("STELFIN_ASSET_ISSUER"),
 
-		TelegramBotToken:      strings.TrimSpace(os.Getenv("STELFIN_TELEGRAM_BOT_TOKEN")),
-		TelegramWebhookSecret: strings.TrimSpace(os.Getenv("STELFIN_TELEGRAM_WEBHOOK_SECRET")),
-		TelegramAPIURL:        strings.TrimSpace(os.Getenv("STELFIN_TELEGRAM_API_URL")),
+		TelegramBotToken:      strings.TrimSpace(getenv("STELFIN_TELEGRAM_BOT_TOKEN")),
+		TelegramWebhookSecret: strings.TrimSpace(getenv("STELFIN_TELEGRAM_WEBHOOK_SECRET")),
+		TelegramAPIURL:        strings.TrimSpace(getenv("STELFIN_TELEGRAM_API_URL")),
 
-		DiscordPublicKey:     strings.TrimSpace(os.Getenv("STELFIN_DISCORD_PUBLIC_KEY")),
-		DiscordBotToken:      strings.TrimSpace(os.Getenv("STELFIN_DISCORD_BOT_TOKEN")),
-		DiscordApplicationID: strings.TrimSpace(os.Getenv("STELFIN_DISCORD_APPLICATION_ID")),
+		DiscordPublicKey:     strings.TrimSpace(getenv("STELFIN_DISCORD_PUBLIC_KEY")),
+		DiscordBotToken:      strings.TrimSpace(getenv("STELFIN_DISCORD_BOT_TOKEN")),
+		DiscordApplicationID: strings.TrimSpace(getenv("STELFIN_DISCORD_APPLICATION_ID")),
 		ConfirmTokenSecret:   []byte(req("STELFIN_CONFIRM_TOKEN_SECRET")),
-		AnthropicAPIKey:      os.Getenv("ANTHROPIC_API_KEY"),
-		DecoderEffort:        os.Getenv("STELFIN_DECODER_EFFORT"),
-		Decoder:              strings.ToLower(strings.TrimSpace(os.Getenv("STELFIN_DECODER"))),
-		DecoderBaseURL:       strings.TrimSpace(os.Getenv("STELFIN_DECODER_BASE_URL")),
-		DecoderAPIKey:        strings.TrimSpace(os.Getenv("STELFIN_DECODER_API_KEY")),
-		DecoderModel:         strings.TrimSpace(os.Getenv("STELFIN_DECODER_MODEL")),
+		AnthropicAPIKey:      getenv("ANTHROPIC_API_KEY"),
+		DecoderEffort:        getenv("STELFIN_DECODER_EFFORT"),
+		Decoder:              strings.ToLower(strings.TrimSpace(getenv("STELFIN_DECODER"))),
+		DecoderBaseURL:       strings.TrimSpace(getenv("STELFIN_DECODER_BASE_URL")),
+		DecoderAPIKey:        strings.TrimSpace(getenv("STELFIN_DECODER_API_KEY")),
+		DecoderModel:         strings.TrimSpace(getenv("STELFIN_DECODER_MODEL")),
 
-		DiscordAPIURL: strings.TrimSpace(os.Getenv("STELFIN_DISCORD_API_URL")),
-		ReadOnlyFile:  strings.TrimSpace(os.Getenv("STELFIN_READONLY_FILE")),
-		MaxPayment:    strings.TrimSpace(os.Getenv("STELFIN_MAX_PAYMENT")),
-		MaxDaily:      strings.TrimSpace(os.Getenv("STELFIN_MAX_DAILY")),
-		MainnetAck:    strings.TrimSpace(os.Getenv("STELFIN_MAINNET_ACK")),
+		DiscordAPIURL: strings.TrimSpace(getenv("STELFIN_DISCORD_API_URL")),
+		ReadOnlyFile:  strings.TrimSpace(getenv("STELFIN_READONLY_FILE")),
+		MaxPayment:    strings.TrimSpace(getenv("STELFIN_MAX_PAYMENT")),
+		MaxDaily:      strings.TrimSpace(getenv("STELFIN_MAX_DAILY")),
+		MainnetAck:    strings.TrimSpace(getenv("STELFIN_MAINNET_ACK")),
 	}
 
-	if raw := strings.TrimSpace(os.Getenv("STELFIN_CONNECTOR_KEY")); raw != "" {
+	if raw := strings.TrimSpace(getenv("STELFIN_CONNECTOR_KEY")); raw != "" {
 		key, err := hex.DecodeString(raw)
 		if err != nil || len(key) != 32 {
 			return nil, errors.New(
@@ -288,8 +292,8 @@ func Load() (*Config, error) {
 	}
 	// The key itself, or a file holding it. A file is what a secret manager
 	// mounts; the variable is what a platform's dashboard takes.
-	switch inline, path := strings.TrimSpace(os.Getenv("STELFIN_GOOGLE_SERVICE_ACCOUNT")),
-		strings.TrimSpace(os.Getenv("STELFIN_GOOGLE_SERVICE_ACCOUNT_FILE")); {
+	switch inline, path := strings.TrimSpace(getenv("STELFIN_GOOGLE_SERVICE_ACCOUNT")),
+		strings.TrimSpace(getenv("STELFIN_GOOGLE_SERVICE_ACCOUNT_FILE")); {
 	case inline != "" && path != "":
 		return nil, errors.New(
 			"config: set STELFIN_GOOGLE_SERVICE_ACCOUNT or STELFIN_GOOGLE_SERVICE_ACCOUNT_FILE, not both")
@@ -304,7 +308,7 @@ func Load() (*Config, error) {
 		c.GoogleServiceAccount = key
 	}
 
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("STELFIN_CONTRACT_CALLS"))) {
+	switch strings.ToLower(strings.TrimSpace(getenv("STELFIN_CONTRACT_CALLS"))) {
 	case "", "0", "false", "off", "no":
 	case "1", "true", "on", "yes":
 		c.ContractCalls = true
@@ -314,7 +318,7 @@ func Load() (*Config, error) {
 
 	// Parsed strictly. A kill switch that read "ture" as off would be off on
 	// the one day somebody was typing in a hurry.
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("STELFIN_READONLY"))) {
+	switch strings.ToLower(strings.TrimSpace(getenv("STELFIN_READONLY"))) {
 	case "", "0", "false", "off", "no":
 	case "1", "true", "on", "yes":
 		c.ReadOnly = true
