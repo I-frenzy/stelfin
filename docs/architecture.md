@@ -212,6 +212,15 @@ that reads them (`web/static/treasury.js`). Each is tested against one file,
 `contracts/dao-treasury/testdata/abi.tsv`, which the contract's own suite
 writes from its real types.
 
+The planned smart-account treasury gets the same treatment for changes to its
+rules. `web/static/smartaccount.js` pins the seven rule-changing functions of
+OpenZeppelin `stellar-accounts` v0.8.0, says each in words from the call's
+values, and refuses anything else. It reads a policy's setting only for a
+policy contract whose address is pinned in that file, and none is pinned until
+stelfin deploys them. Its table is tested against the signatures copied from
+the tag into `web/testdata/stellar-accounts-v0.8.0.txt`. The signing page does
+not load it yet.
+
 **Lifetime.** Ledger entries are rented by the byte and archived when the rent
 runs out; on testnet a new entry gets seven days. A treasury renews its own
 small state as it is used. It does not renew its code, which is tens of
