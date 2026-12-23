@@ -331,7 +331,7 @@ func load(getenv func(string) string) (*Config, error) {
 		return nil, errors.New("config: STELFIN_READONLY must be true or false")
 	}
 
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("STELFIN_TELEGRAM_POLL"))) {
+	switch strings.ToLower(strings.TrimSpace(getenv("STELFIN_TELEGRAM_POLL"))) {
 	case "", "0", "false", "off", "no":
 	case "1", "true", "on", "yes":
 		c.TelegramPoll = true
